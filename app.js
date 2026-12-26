@@ -5,7 +5,7 @@ const KEY = 'yaz-gym-v2';
 const KEY_V1 = 'yaz-gym-v1'; // read once when upgrading and never written, so 1.0 data survives untouched
 const DOW_NAME = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DOW_ABBR = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const DOW_LETTER = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const DOW_LETTER = ['Su', 'M', 'Tu', 'W', 'Th', 'F', 'Sa'];
 const WEEK = [1, 2, 3, 4, 5, 6, 0]; // Monday first
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const ACCENTS = [
@@ -122,6 +122,7 @@ function seed() {
   };
   return {
     v: 2,
+    sundaySet: true,
     goals: [{ from: '0000-00-00', n: 4 }],
     lastBackup: null,
     settings: defaultSettings(),
@@ -164,6 +165,7 @@ function normalise(s) {
   s.lastBackup = s.lastBackup || null;
   for (let d = 0; d < 7; d++) s.days[d] = s.days[d] || { name: 'Rest', tag: '', type: 'rest', items: [] };
   if (!(s.v >= 2)) upgrade(s);
+  setSunday(s);
   s.goals = s.goals?.length ? s.goals : [{ from: '0000-00-00', n: 4 }];
   return s;
 }
@@ -174,17 +176,20 @@ function upgrade(s) {
     const fresh = newExercise(e.id, e.name);
     s.exercises[e.id] = { ...fresh, ...e, lib: fresh.lib, kind: fresh.kind };
   }
-  // Sunday full body, unless she has already put her own workout there
-  if (s.days[0].type !== 'workout') {
-    s.days[0] = sundayDay((n) => {
-      const have = Object.values(s.exercises).find((e) => e.name.toLowerCase() === n.toLowerCase());
-      if (have) return have.id;
-      const id = uid();
-      s.exercises[id] = newExercise(id, n);
-      return id;
-    });
-  }
   s.v = 2;
+}
+/* Puts the full body workout on Sunday, once. Leaves her own Sunday exercises alone, and if she makes Sunday a rest day later it stays that way. */
+function setSunday(s) {
+  if (s.sundaySet) return;
+  s.sundaySet = true;
+  if (s.days[0].type === 'workout' && s.days[0].items.length) return;
+  s.days[0] = sundayDay((n) => {
+    const have = Object.values(s.exercises).find((e) => e.name.toLowerCase() === n.toLowerCase());
+    if (have) return have.id;
+    const id = uid();
+    s.exercises[id] = newExercise(id, n);
+    return id;
+  });
 }
 let saveQueued = false;
 function save() {
@@ -800,7 +805,7 @@ function shSettings() {
     <button class="line" data-a="export">${I.download}<div class="grow"><b>Back up</b><small>${S.lastBackup ? `Last backed up ${prettyDate(dkey(new Date(S.lastBackup.at)))}` : 'Save a copy to Files or iCloud Drive'}</small></div></button>
     <button class="line" data-a="import">${I.upload}<div class="grow"><b>Restore a backup</b><small>Replaces everything on this phone</small></div></button>
     <button class="line bad" data-a="reset">${I.trash}<div class="grow"><b>Delete everything</b></div></button>
-    <p class="fine">Yaz 2.0. Everything is stored on this phone. Removing the app from the Home Screen deletes it, so back up first.</p>`;
+    <p class="fine">Yaz 2.0.1. Everything is stored on this phone. Removing the app from the Home Screen deletes it, so back up first.</p>`;
 }
 /* Sessions */
 const facts = (s) => `<div class="facts"><div><b>${dur(s.end - s.start)}</b><small>Time</small></div><div><b>${setCount(s.entries)}</b><small>Sets</small></div><div><b>${heavy(volume(s.entries))}</b><small>Lifted</small></div></div>`;

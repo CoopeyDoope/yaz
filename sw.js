@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION with every release: phones pick up the new files on the next launch.
-const VERSION = 'yaz-v2.0.0';
+const VERSION = 'yaz-v2.0.1';
 const ASSETS = ['./', 'index.html', 'styles.css', 'library.js', 'app.js', 'montserrat.woff', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const CORE = 6; // the first six must be there, the rest are nice to have
 
