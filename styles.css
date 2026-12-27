@@ -75,10 +75,21 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .day { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 2px 0; }
 .day i { font: 700 15px/1 var(--disp); width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 2px solid color-mix(in srgb, var(--on-accent) 55%, transparent); }
 .day.rest i { border-color: transparent; }
-.day i svg.i { width: 20px; height: 20px; stroke-width: 3; }
+.day i { position: relative; }
+.day u { position: absolute; right: -5px; top: -5px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--on-accent); color: var(--accent); }
+.day u svg.i { width: 11px; height: 11px; stroke-width: 4; }
+.day.sel u { background: var(--hero-dim); color: var(--on-accent); }
 .day.sel i { background: var(--on-accent); color: var(--accent); border-color: var(--on-accent); }
 .day span { width: 5px; height: 5px; border-radius: 50%; }
 .day .now { background: var(--on-accent); }
+
+/* Slim version on the workout screen */
+.days.slim { margin: 8px 0 0; }
+.slim .day { position: relative; padding: 4px 0; gap: 0; }
+.slim .day i { width: 34px; height: 34px; font-size: 13px; }
+.slim .day u { width: 14px; height: 14px; right: -7px; top: -4px; }
+.slim .day u svg.i { width: 9px; height: 9px; }
+.slim .day span { position: absolute; bottom: -3px; }
 
 /* ── Lines: the one list style ── */
 .line { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -318,13 +329,13 @@ textarea.input { min-height: 88px; padding: 12px 14px; resize: none; }
 
 /* Keep both controls and the Log button on screen without scrolling */
 @media (max-height: 900px) {
-  .fh-main { margin-top: 8px; } .fh-main .fig { height: 142px; } .fh-main h1 { font-size: 27px; }
+  .fh-main { margin-top: 8px; } .fh-main .fig { height: 108px; } .fh-main h1 { font-size: 27px; }
   .focus .hero { padding-bottom: 14px; } .fbody { padding-top: 12px; }
   .steps { gap: 8px; margin-top: 10px; } .step > span { margin-bottom: 2px; }
   .step button, .step input { height: 58px; } .step input { font-size: 42px; }
 }
 @media (max-height: 740px) {
-  .fh-main .fig { height: 112px; } .fh-main h1 { font-size: 23px; margin-bottom: 4px; }
+  .fh-main .fig { height: 100px; } .fh-main h1 { font-size: 23px; margin-bottom: 4px; }
   .steps:not(.one) { grid-template-columns: 1fr 1fr; }
   .steps:not(.one) .step > div { grid-template-columns: 42px 1fr 42px; padding: 5px; border-radius: 20px; }
   .steps:not(.one) .step input { font-size: 27px; } .step button { border-radius: 15px; } .steps:not(.one) .step svg.i { width: 20px; height: 20px; }

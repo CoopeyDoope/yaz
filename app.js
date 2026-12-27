@@ -432,13 +432,13 @@ function renderDock() {
 }
 
 /* ───── Today ───── */
-function dayStrip(sel) {
+function dayStrip(sel, cls = '') {
   const now = new Date(), ws = weekStart(now);
-  return `<div class="days">${WEEK.map((dow, i) => {
+  return `<div class="days ${cls}">${WEEK.map((dow, i) => {
     const done = sessionsOn(dkey(addDays(ws, i))).length > 0;
     const t = S.days[dow].type;
     return `<button class="day ${dow === sel ? 'sel' : ''} ${t === 'rest' ? 'rest' : ''}" data-a="pickDay" data-dow="${dow}" aria-label="${DOW_NAME[dow]}, ${esc(S.days[dow].name)}${done ? ', done' : ''}" aria-pressed="${dow === sel}">
-      <i>${done ? I.check : DOW_LETTER[dow]}</i><span class="${dow === now.getDay() ? 'now' : ''}"></span></button>`;
+      <i>${DOW_LETTER[dow]}${done ? `<u>${I.check}</u>` : ''}</i><span class="${dow === now.getDay() ? 'now' : ''}"></span></button>`;
   }).join('')}</div>`;
 }
 function vToday() {
@@ -453,7 +453,7 @@ function vToday() {
   const body = items.length ? `<div class="hero-main"><dl>
       <div><dd>${items.length}</dd><dt>exercises</dt></div><div><dd>${items.reduce((n, i) => n + i.sets, 0)}</dd><dt>sets</dt></div><div><dd>${estimate(items)}</dd><dt>minutes or so</dt></div>
     </dl>${pair(levels(load))}</div>` : '';
-  return hero(esc(day.name), sub, body + dayStrip(dow), TOOLS) + `<div class="page">${nudges()}${sessionList(day, items, dow)}</div>`;
+  return hero(esc(day.name), sub, dayStrip(dow) + body, TOOLS) + `<div class="page">${nudges()}${sessionList(day, items, dow)}</div>`;
 }
 function nudges() {
   const n = workouts().length, b = S.lastBackup;
@@ -527,7 +527,8 @@ function vFocus() {
       <div class="fh-top"><button class="round" data-a="minimise" aria-label="Leave workout open and go back">${I.down}</button>
         <div class="segs" role="img" aria-label="Exercise ${A.cur + 1} of ${A.entries.length}">${A.entries.map((x, k) => `<i class="${k === A.cur ? 'cur' : ''}"><u style="width:${x.sets.length ? (doneSets(x) / x.sets.length) * 100 : 0}%"></u></i>`).join('')}</div>
         <button class="round" data-a="overview" aria-label="All exercises">${I.list}</button></div>
-      <div class="fh-main"><div><p><span data-elapsed></span></p><h1>${esc(ex.name)}</h1>
+      ${dayStrip(A.dow, 'slim')}
+      <div class="fh-main"><div><p>${DOW_NAME[A.dow]}, ${esc(A.dayName.toLowerCase())}</p><h1>${esc(ex.name)}</h1>
         <p class="tgt">${target(e.target, ex)}</p><p>${last ? `Last time ${lastLine(last.sets, ex)}` : 'First time doing this'}</p></div>${figure(sideFor(ex), levelsEx(ex))}</div>
       <div class="acts"><button data-a="guide" data-id="${e.exId}">${I.help}How to</button><button data-a="swap">${I.swap}Swap</button><button data-a="editNote" data-ex="${e.exId}">${I.pencil}Note</button></div>
     </header>
@@ -766,7 +767,7 @@ function shSwap() {
 }
 function shOverview() {
   const A = S.active, done = A.entries.reduce((n, e) => n + doneSets(e), 0), all = setCount(A.entries);
-  return `${head(esc(A.dayName), `${done} of ${all} sets logged`)}
+  return `${head(esc(A.dayName), `${done} of ${all} sets logged, <span data-elapsed></span>`)}
     ${A.entries.map((e, i) => `<button class="line ${i === A.cur ? 'here' : ''}" data-a="jump" data-i="${i}"><span class="state ${isDone(e) ? 'on' : ''}">${isDone(e) ? I.check : `${doneSets(e)}/${e.sets.length}`}</span><div class="grow"><b>${esc(exName(e.exId))}</b><small>${doneSets(e) ? lastLine(e.sets.filter((s) => s.done).map((s) => ({ w: num(s.w), r: num(s.r) })), EX(e.exId)) : target(e.target, EX(e.exId))}</small></div>${I.right}</button>`).join('')}
     <div class="two"><button class="btn quiet" data-a="addExercise">${I.plus}Add</button><button class="btn" data-a="finish">Finish workout</button></div>
     <button class="text bad" data-a="discard">Discard workout</button>`;
@@ -805,7 +806,7 @@ function shSettings() {
     <button class="line" data-a="export">${I.download}<div class="grow"><b>Back up</b><small>${S.lastBackup ? `Last backed up ${prettyDate(dkey(new Date(S.lastBackup.at)))}` : 'Save a copy to Files or iCloud Drive'}</small></div></button>
     <button class="line" data-a="import">${I.upload}<div class="grow"><b>Restore a backup</b><small>Replaces everything on this phone</small></div></button>
     <button class="line bad" data-a="reset">${I.trash}<div class="grow"><b>Delete everything</b></div></button>
-    <p class="fine">Yaz 2.0.1. Everything is stored on this phone. Removing the app from the Home Screen deletes it, so back up first.</p>`;
+    <p class="fine">Yaz 2.0.2. Everything is stored on this phone. Removing the app from the Home Screen deletes it, so back up first.</p>`;
 }
 /* Sessions */
 const facts = (s) => `<div class="facts"><div><b>${dur(s.end - s.start)}</b><small>Time</small></div><div><b>${setCount(s.entries)}</b><small>Sets</small></div><div><b>${heavy(volume(s.entries))}</b><small>Lifted</small></div></div>`;
@@ -955,7 +956,7 @@ function tick() {
   const rb = $('[data-rest]');
   if (rb && S.timer) { rb.style.setProperty('--f', f); $('[data-resttime]').textContent = S.timer.done ? 'Go' : mmss(rem); $('[data-restlabel]').textContent = S.timer.done ? 'rest is over' : S.timer.running ? 'rest' : 'paused'; }
   const hold = $('[data-hold]'); if (hold && U.hold) hold.textContent = `${Math.floor((Date.now() - U.hold) / 1000)}s`;
-  const el = $('[data-elapsed]'); if (el && S.active) { const m = Math.floor((Date.now() - S.active.start) / 60000); el.textContent = m < 1 ? 'Just started' : `${m < 60 ? `${m} min` : dur(m * 60000)} in`; }
+  const el = $('[data-elapsed]'); if (el && S.active) { const m = Math.floor((Date.now() - S.active.start) / 60000); el.textContent = m < 1 ? 'just started' : `${m < 60 ? `${m} min` : dur(m * 60000)} in`; }
 }
 setInterval(tick, 250);
 
@@ -1055,7 +1056,11 @@ async function sharePicture(s) {
 /* ───── Actions ───── */
 const A = {
   tab(b) { U.view = b.dataset.v; if (U.view === 'today' && S.active) U.focus = true; render(); window.scrollTo(0, 0); },
-  pickDay(b) { U.dow = +b.dataset.dow; U.short = false; U.view = 'today'; render(); },
+  pickDay(b) {
+    const d = +b.dataset.dow;
+    if (inFocus()) { if (d === S.active.dow) return; U.focus = false; window.scrollTo(0, 0); } // look at another day, the workout stays open
+    U.dow = d; U.short = false; U.view = 'today'; render();
+  },
   short(b) { U.short = b.checked; render(); },
   warmup() { openSheet({ type: 'warmup' }); },
   start() {
@@ -1067,7 +1072,7 @@ const A = {
   minimise() { U.focus = false; U.dow = S.active.dow; render(); window.scrollTo(0, 0); },
   finish: finishWorkout,
   async discard() { if (await confirmDialog('Discard workout?', 'Everything logged in this workout will be lost.', 'Discard', true)) discard(); },
-  overview() { openSheet({ type: 'overview' }); },
+  overview() { openSheet({ type: 'overview' }); tick(); },
   jump(b) { closeSheet(); goTo(+b.dataset.i); },
   next() { const i = nextIndex(); if (i != null) goTo(i); },
   pickSet(b) { U.sel = +b.dataset.si; U.hold = null; render(); },
