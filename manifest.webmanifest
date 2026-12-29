@@ -1,13 +1,13 @@
 {
   "name": "Yaz",
   "short_name": "Yaz",
-  "description": "Yaz’s gym tracker.",
+  "description": "A simple, beautiful gym tracker.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#e0316b",
-  "theme_color": "#e0316b",
+  "background_color": "#0a0a0c",
+  "theme_color": "#0a0a0c",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
